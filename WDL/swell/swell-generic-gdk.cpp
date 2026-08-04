@@ -3800,22 +3800,38 @@ void swell_scaling_init(bool no_auto_hidpi)
 
   if (!no_auto_hidpi && g_swell_ui_scale == 256)
   {
-    int (*gsf)(void*);
-    void * (*gpm)(GdkDisplay *);
-    *(void **)&gsf = dlsym(RTLD_DEFAULT,"gdk_monitor_get_scale_factor");
-    *(void **)&gpm = dlsym(RTLD_DEFAULT,"gdk_display_get_primary_monitor");
-
-    if (gpm && gsf)
+    double scale = 0.0;
+    GdkScreen *scr = gdk_screen_get_default();
+    if (scr)
     {
-      GdkDisplay *gdkdisp = gdk_display_get_default();
-      if (gdkdisp)
+      const double dpi = gdk_screen_get_resolution(scr);
+      if (dpi >= 24.0 && dpi <= 768.0)
+        scale = dpi * (1.0/96.0);
+    }
+
+    if (scale > 0.0)
+    {
+      g_swell_ui_scale = (int) (256.0 * scale + 0.5);
+    }
+    else
+    {
+      int (*gsf)(void*);
+      void * (*gpm)(GdkDisplay *);
+      *(void **)&gsf = dlsym(RTLD_DEFAULT,"gdk_monitor_get_scale_factor");
+      *(void **)&gpm = dlsym(RTLD_DEFAULT,"gdk_display_get_primary_monitor");
+
+      if (gpm && gsf)
       {
-        void *m = gpm(gdkdisp);
-        if (m)
+        GdkDisplay *gdkdisp = gdk_display_get_default();
+        if (gdkdisp)
         {
-          int sf = gsf(m);
-          if (sf > 1 && sf < 8)
-            g_swell_ui_scale = sf*256;
+          void *m = gpm(gdkdisp);
+          if (m)
+          {
+            int sf = gsf(m);
+            if (sf > 1 && sf < 8)
+              g_swell_ui_scale = sf*256;
+          }
         }
       }
     }
