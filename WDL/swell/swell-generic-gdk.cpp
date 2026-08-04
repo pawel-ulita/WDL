@@ -2049,12 +2049,7 @@ void SWELL_GetViewPort(RECT *r, const RECT *sourcerect, bool wantWork)
     GdkRectangle rc={0,0,1024,1024};
     if (!sourcerect && prim>0) idx = prim;
 
-#if SWELL_TARGET_GDK != 2
-    if (wantWork)
-      gdk_screen_get_monitor_workarea(defscr,idx,&rc);
-    else
-#endif
-      gdk_screen_get_monitor_geometry(defscr,idx,&rc);
+    gdk_screen_get_monitor_geometry(defscr,idx,&rc);
 
     RECT tmp;
     tmp.left=rc.x;
